@@ -1,0 +1,19 @@
+# Development Dockerfile — hot-reload dev server
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy dependency manifests
+COPY package.json package-lock.json* ./
+
+# Install all dependencies (including devDependencies)
+RUN npm ci --frozen-lockfile
+
+# Copy source code
+COPY . .
+
+# Expose Docusaurus dev server port
+EXPOSE 3000
+
+# Start the development server, binding to all interfaces
+CMD ["npm", "run", "start", "--", "--host", "0.0.0.0"]

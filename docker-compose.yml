@@ -1,0 +1,36 @@
+services:
+  # ── Production build (static site served by Nginx) ────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    image: my-docusaurus-site:latest
+    container_name: my-docusaurus-site
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Development server (live reload) ──────────────────────────────────────
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: my-docusaurus-site:dev
+    container_name: my-docusaurus-site-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount source for live editing — node_modules stays inside the container
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    profiles:
+      - dev
