@@ -11,6 +11,10 @@ const config = {
   title: 'Neurosaurus',
   tagline: 'Personal neural hub',
   favicon: 'img/favicon.png',
+  themes: ['@docusaurus/theme-mermaid'],
+  markdown: {
+    mermaid: true,
+  },
 
   // Set the production url of your site here
   url: 'https://your-docusaurus-site.example.com',

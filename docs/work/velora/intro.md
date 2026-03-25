@@ -49,3 +49,43 @@ The mapped process then moves into an interactive planning step for the user. A 
 After assignment, the process produces a printable PDF for execution. The mapped output includes operational details such as date, responsible person, room list, quantities by service type, linen requirements, dirty-linen counts, and observations like whether a room has a reservation, checkout, or both. That PDF becomes the execution artifact used by the team.
 
 The final part of the flow covers physical execution and feedback. Tasks are printed for the housekeepers, the printouts are taken to the laundry area, carts are prepared together with the laundry lead, and the housekeepers start their shift with everything organized. During the day, the model also captures feedback loops where completed work, observations, and comments are recorded back into a spreadsheet and then fed into the cleaning-history database, allowing future planning to improve over time.
+
+## ChatGPT 5.4 Pro Feedback
+
+```mermaid
+flowchart LR
+    PMS[Snapshot do PMS<br/>check-ins, check-outs, status dos quartos] --> BASE[Base operacional do dia]
+    MAP[Cadastro de quartos / mappings] --> ENR[Enriquecimento e regras]
+    HIST[Histórico de limpeza / regras de enxoval] --> ENR
+    BASE --> ENR[Enriquecimento e regras<br/>tipo de serviço, prioridade,<br/>enxoval limpo e sujo, complexidade]
+    ESC[Escala e disponibilidade<br/>das camareiras] --> PLAN[Planejamento e distribuição]
+    ENR --> PLAN
+    PLAN --> SUP[Visão da supervisão]
+    PLAN --> CAM[Lista por camareira<br/>tela, PDF ou impresso]
+    PLAN --> LAV[Resumo da lavanderia<br/>e preparo de carrinhos]
+    CAM --> EXEC[Execução do dia]
+    LAV --> EXEC
+    EXEC --> REG[Registro do realizado<br/>conclusão, exceções, comentários]
+    REG --> HISTOUT[Atualização do histórico]
+    REG --> PMSOUT[Atualização operacional]
+```
+
+The current diagram captures the operational intent well, but it is more tied to the current tooling than to the actual business flow. As a result, it feels more complex than necessary and gives too much importance to Excel, file formats, PowerQuery, PDF generation, and printing steps. For the next iteration, I would recommend rewriting the diagram so that it represents the flow of information and operational decisions, not the mechanics of the tool being used today.
+
+At a business level, the process is actually solving a clear and consistent problem: gathering the hotel’s daily room status, enriching that information with operational rules and history, assigning work to housekeepers based on availability and context, and then distributing the final plan for execution. That core logic is solid and should remain unchanged. What should change is the way the flow is represented, so that the diagram reflects stable business stages instead of temporary implementation details.
+
+A major simplification would be to collapse the multiple ingestion and conversion steps into a single stage that represents “capturing the daily operational data.” Today the diagram explicitly calls out xls checkouts, csv checkins, pdf room list, storage, refreshes, and merges. These are all technical ways of assembling the same input. In the simplified version, this should appear as one consolidated step where data from the PMS is brought into a single daily operational base. This keeps the same demand covered, but removes unnecessary noise and makes the process independent of the current file-based solution.
+
+The next improvement would be to replace technical labels such as “milestone 1,” “milestone 2,” and “excel final interativo” with business-oriented names. These labels currently describe processing checkpoints in the spreadsheet workflow, but they do not clearly communicate what the process is producing. A better approach would be to describe those stages as “daily operational base,” “enriched operational base,” and “daily execution plan.” That makes the diagram much easier to understand for both business and technical audiences and will help later when converting the flow into APIs or services.
+
+Another important adjustment is to make the enrichment stage more explicit and centralized. Right now, room mappings, cleaning history, enxoval rules, and new calculated columns appear somewhat fragmented. These should be represented as a single transformation stage where the raw room data is enriched with supporting data and business rules. This is the point where the process determines service type, room priority, linen requirements, operational complexity, and any other derived information needed for planning. Grouping this logic together will make the diagram cleaner and also expose a much clearer domain model for future automation.
+
+The planning stage should also be shown more clearly as a decision point rather than as a spreadsheet interaction. The real business activity here is not “sending the interactive Excel to the user,” but rather matching room demand with the scale and availability of the housekeepers and assigning work accordingly. The diagram would benefit from making that the central step: planning and distributing the workload based on geography, room type, service type, priority, and team capacity. This is one of the most important parts of the flow, so it should stand out as an operational decision layer rather than as an output of the tool.
+
+The outputs of the process should also be reframed. Today, PDF formatting, printing, laundry preparation, and physical distribution appear as if they are the main continuation of the process. In reality, these are just different views of the same daily plan. It would be much simpler to show one publication step from which multiple outputs are generated: a supervisor view, a housekeeper task list, and a laundry summary. Whether these outputs are interactive, printed, exported as PDF, or eventually sent through APIs should be treated as delivery channels, not separate business transformations.
+
+The laundry component should be repositioned slightly in the logic of the diagram. It should not appear only after printing, because operationally it is consuming the same daily plan that is used to assign room tasks. The summary of linen demand and service preparation should be generated directly from the assignment plan. This makes the dependency clearer and avoids the impression that the laundry process is downstream of document formatting rather than downstream of planning.
+
+The feedback loop at the end of the process is valuable and should be preserved, but simplified. The current diagram shows manual confirmation, notes in the spreadsheet, PMS updates, and historical cleaning records in a somewhat scattered way. A cleaner representation would show a single execution-recording stage in which completion, exceptions, and observations are captured. From that point, the information should update two things: the operational status for the current day and the cleaning history for future planning. This preserves exactly the same needs while making the end-to-end cycle much more understandable.
+
+Overall, I would recommend that the revised diagram be reorganized into six major stages: capture daily operational data, consolidate into a single daily base, enrich with business rules and history, plan and assign work, publish operational outputs, and record execution to update history. This would preserve the full functional intent of the current process, but remove redundancies, eliminate tool bias, and make the flow much more adaptable to a future API-driven architecture.
