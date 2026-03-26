@@ -17,17 +17,23 @@ The static output is placed in the `build/` directory.
 A multi-stage `Dockerfile` is included in this project. It builds the static site and serves it with Nginx.
 
 ```bash
-# Build the image
-docker build -t my-docusaurus-site:latest .
+# Build and push a multi-arch image to Docker Hub
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  -t brunomassaini/docs:latest \
+  --push \
+  .
 
-# Run a container
-docker run -p 80:80 my-docusaurus-site:latest
+# Pull and run the published image
+docker pull brunomassaini/docs:latest
+docker run -p 80:80 brunomassaini/docs:latest
 ```
 
 Or use Docker Compose:
 
 ```bash
-docker-compose up --build
+docker compose pull
+docker compose up -d
 ```
 
 ## Kubernetes

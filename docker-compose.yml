@@ -1,12 +1,9 @@
 services:
   # ── Production build (static site served by Nginx) ────────────────────────
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: runner
-    image: my-docusaurus-site:latest
-    container_name: my-docusaurus-site
+    image: brunomassaini/docs:latest
+    pull_policy: always
+    container_name: docs
     ports:
       - "80:80"
     restart: unless-stopped
@@ -22,8 +19,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    image: my-docusaurus-site:dev
-    container_name: my-docusaurus-site-dev
+    image: docs:dev
+    container_name: docs-dev
     ports:
       - "3000:3000"
     volumes:

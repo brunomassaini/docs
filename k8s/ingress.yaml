@@ -1,34 +1,20 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: my-docusaurus-site
-  namespace: default
+  name: docs
+  namespace: docs
   labels:
-    app: my-docusaurus-site
-  annotations:
-    # Nginx ingress controller annotations
-    nginx.ingress.kubernetes.io/rewrite-target: /
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    # Enable gzip compression at the ingress layer
-    nginx.ingress.kubernetes.io/enable-cors: "false"
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
-    # cert-manager annotation — remove if not using cert-manager
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    app: docs
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - docs.example.com
-      secretName: my-docusaurus-site-tls
+  ingressClassName: kong
   rules:
-    - host: docs.example.com
+    - host: docs.massaini.xyz
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: my-docusaurus-site
+                name: docs
                 port:
                   name: http

@@ -1,15 +1,15 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: my-docusaurus-site
-  namespace: default
+  name: docs
+  namespace: docs
   labels:
-    app: my-docusaurus-site
+    app: docs
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: my-docusaurus-site
+      app: docs
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -18,7 +18,7 @@ spec:
   template:
     metadata:
       labels:
-        app: my-docusaurus-site
+        app: docs
     spec:
       # Spread replicas across different nodes for HA
       topologySpreadConstraints:
@@ -27,11 +27,11 @@ spec:
           whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app: my-docusaurus-site
+              app: docs
       containers:
-        - name: my-docusaurus-site
-          image: my-docusaurus-site:latest
-          imagePullPolicy: IfNotPresent
+        - name: docs
+          image: brunomassaini/docs:latest
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 80
@@ -70,5 +70,5 @@ spec:
       volumes:
         - name: nginx-config
           configMap:
-            name: my-docusaurus-site-nginx-config
+            name: docs-nginx-config
       restartPolicy: Always

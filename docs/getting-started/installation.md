@@ -48,8 +48,8 @@ Serves the built website locally at `http://localhost:3000`.
 You can also run the site using Docker:
 
 ```bash
-docker build -t my-docusaurus-site .
-docker run -p 3000:3000 my-docusaurus-site
+docker pull brunomassaini/docs:latest
+docker run -p 3000:3000 brunomassaini/docs:latest
 ```
 
 Or with Docker Compose:

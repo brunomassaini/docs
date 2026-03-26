@@ -1,16 +1,16 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: my-docusaurus-site
-  namespace: default
+  name: docs
+  namespace: docs
   labels:
-    app: my-docusaurus-site
+    app: docs
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: my-docusaurus-site
-  minReplicas: 2
+    name: docs
+  minReplicas: 1
   maxReplicas: 10
   metrics:
     - type: Resource

@@ -33,7 +33,7 @@ Your site will be available at `http://localhost:3000`.
 ## Project Structure
 
 ```
-my-docusaurus-site/
+docs/
 ├── blog/                   # Blog posts
 ├── docs/                   # Documentation pages
 │   ├── intro.md
